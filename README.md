@@ -10,9 +10,10 @@ A simple, local-first web application for tracking personal income and expenses.
 * **Authentication:** Support for user accounts to keep data private.
 
 ## Getting Started
-1. Ensure you have Python 3 installed.
-2. Run the application by executing the provided command file for your system (e.g., `Money Tracker.command` on macOS/Linux).
-3. The app will start a local server, typically available at `http://127.0.0.1:8000/`.
+1. Download all files.
+2. Ensure you have Python 3 installed.
+3. Run the application by executing the provided command file for your system (e.g., `Money Tracker.command` on macOS/Linux).
+4. The app will start a local server, typically available at `http://127.0.0.1:8000/`.
 
 ## How it Works
 * **Local Data:** The application uses a local SQLite database (`money_tracker.db`) to store your transactions and user data.
