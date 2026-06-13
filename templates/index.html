@@ -1,0 +1,167 @@
+<header>
+    <div>
+        <h1>Money Tracker</h1>
+        <p>Track income, spending, categories, and your current balance.</p>
+    </div>
+    $auth_controls
+</header>
+
+<div class="modal-backdrop" data-modal-backdrop hidden></div>
+
+<section class="modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" hidden>
+    <div class="modal-head">
+        <h2 id="login-title">Login</h2>
+        <button class="close-button" type="button" data-close-modal aria-label="Close login">x</button>
+    </div>
+    $auth_message
+    <form class="auth-form" method="post" action="/login">
+        <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit">Login</button>
+    </form>
+    <form class="auth-form compact" method="post" action="/google-auth">
+        <button class="google-button" type="submit">Login with Google</button>
+    </form>
+    <p class="modal-switch">Need an account? <button type="button" data-open-modal="signup-modal">Sign up</button></p>
+</section>
+
+<section class="modal" id="signup-modal" role="dialog" aria-modal="true" aria-labelledby="signup-title" hidden>
+    <div class="modal-head">
+        <h2 id="signup-title">Sign up</h2>
+        <button class="close-button" type="button" data-close-modal aria-label="Close sign up">x</button>
+    </div>
+    $auth_message
+    <form class="auth-form" method="post" action="/signup">
+        <div class="field">
+            <label for="signup-email">Email</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+            <label for="signup-password">Password</label>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <button type="submit">Create account</button>
+    </form>
+    <form class="auth-form compact" method="post" action="/google-auth">
+        <button class="google-button" type="submit">Sign up with Google</button>
+    </form>
+    <p class="modal-switch">Already have an account? <button type="button" data-open-modal="login-modal">Login</button></p>
+</section>
+
+<section class="stats" aria-label="Account summary">
+    $stats
+</section>
+
+<section class="grid">
+    <div class="sidebar">
+        <section class="panel" aria-labelledby="add-title">
+            <h2 id="add-title">Add Transaction</h2>
+            <form class="add" method="post" action="/add">
+                <div class="kind" aria-label="Transaction type">
+                    <label>
+                        <input type="radio" name="kind" value="expense" checked>
+                        <span>Expense</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="kind" value="income">
+                        <span>Income</span>
+                    </label>
+                </div>
+
+                <div class="split">
+                    <div class="field">
+                        <label for="amount">Amount</label>
+                        <input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="field">
+                        <label for="transaction_date">Date</label>
+                        <input id="transaction_date" name="transaction_date" type="date" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        $category_options
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="note">Note</label>
+                    <input id="note" name="note" type="text" maxlength="80" placeholder="Coffee, paycheck, rent...">
+                </div>
+
+                <button type="submit">Add</button>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="breakdown-title">
+            <h2 id="breakdown-title">Spending By Category</h2>
+            <div class="breakdown">
+                $breakdown
+            </div>
+        </section>
+    </div>
+
+    <section class="table-wrap" aria-labelledby="history-title">
+        <table>
+            <thead>
+                <tr>
+                    <th id="history-title">Date</th>
+                    <th>Details</th>
+                    <th>Amount</th>
+                    <th>Type</th>
+                    <th>Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                $rows
+            </tbody>
+        </table>
+    </section>
+</section>
+
+<script>
+    document.getElementById("transaction_date").valueAsDate = new Date();
+
+    const backdrop = document.querySelector("[data-modal-backdrop]");
+    const modals = Array.from(document.querySelectorAll(".modal"));
+
+    function openModal(id) {
+        modals.forEach((modal) => modal.hidden = true);
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        backdrop.hidden = false;
+        modal.hidden = false;
+        const firstInput = modal.querySelector("input");
+        if (firstInput) firstInput.focus();
+    }
+
+    function closeModals() {
+        modals.forEach((modal) => modal.hidden = true);
+        backdrop.hidden = true;
+    }
+
+    document.querySelectorAll("[data-open-modal]").forEach((button) => {
+        button.addEventListener("click", () => openModal(button.dataset.openModal));
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach((button) => {
+        button.addEventListener("click", closeModals);
+    });
+
+    backdrop.addEventListener("click", closeModals);
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModals();
+    });
+
+    const initialModal = "$initial_modal";
+    if (initialModal === "login") openModal("login-modal");
+    if (initialModal === "signup") openModal("signup-modal");
+</script>
